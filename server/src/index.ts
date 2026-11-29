@@ -25,8 +25,14 @@ app.get("/", (req, res) => {
   res.send("hello world!");
 });
 
+interface SendMessagePayload {
+  roomId: string;
+  content: string;
+}
+
 io.use((socket, next) => {
-  const token = socket.handshake.auth.token;
+  const token = (socket.handshake.auth.token ||
+    socket.handshake.query.token) as string;
   if (!token) {
     next(new Error("No token provided"));
     return;
@@ -43,16 +49,22 @@ io.use((socket, next) => {
 io.on("connection", (socket) => {
   console.log("เข้ามา", socket.id);
 
-  socket.on("sendMessage", (message: string) => {
-    console.log(message);
-    io.emit("receiveMessage", {
-      content: message,
+  socket.on("sendMessage", (data: SendMessagePayload) => {
+    console.log(data.content);
+    io.to(data.roomId).emit("receiveMessage", {
+      content: data.content,
       sender: socket.data.user.name,
+      roomId: data.roomId,
     });
   });
 
   socket.on("disconnect", () => {
     console.log("ออกไป", socket.id);
+  });
+
+  socket.on("joinRoom", (roomId: string) => {
+    socket.join(roomId);
+    console.log("user: ", socket.data.user.name, "roomId: ", roomId);
   });
 });
 
