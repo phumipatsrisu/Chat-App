@@ -6,6 +6,7 @@ import authRoute from "./routes/auth";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
+import Message from "./models/Message";
 
 dotenv.config();
 const app = express();
@@ -49,13 +50,24 @@ io.use((socket, next) => {
 io.on("connection", (socket) => {
   console.log("เข้ามา", socket.id);
 
-  socket.on("sendMessage", (data: SendMessagePayload) => {
+  socket.on("sendMessage", async (data: SendMessagePayload) => {
     console.log(data.content);
-    io.to(data.roomId).emit("receiveMessage", {
-      content: data.content,
-      sender: socket.data.user.name,
-      roomId: data.roomId,
-    });
+    try {
+      await new Message({
+        content: data.content,
+        sender: socket.data.user.id,
+        room: data.roomId,
+      }).save();
+
+      io.to(data.roomId).emit("receiveMessage", {
+        content: data.content,
+        sender: socket.data.user.name,
+        roomId: data.roomId,
+      });
+    } catch (error) {
+      console.log(error);
+      socket.emit("error", "Message not sent");
+    }
   });
 
   socket.on("disconnect", () => {
