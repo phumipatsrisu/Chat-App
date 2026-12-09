@@ -15,7 +15,7 @@ export const register = async (req: Request, res: Response) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     await new User({ name, email, password: hashedPassword }).save();
-    res.status(200).json({ message: "Register Succes" });
+    res.status(200).json({ message: "Register Success" });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Server Error" });

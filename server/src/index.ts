@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/db";
 import authRoute from "./routes/auth";
+import messageRoute from "./routes/message";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
@@ -20,6 +21,7 @@ const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use("/api", authRoute);
+app.use("/api", messageRoute);
 
 connectDB();
 app.get("/", (req, res) => {
